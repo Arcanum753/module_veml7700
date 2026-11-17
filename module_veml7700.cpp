@@ -16,6 +16,12 @@
 // Терминальная команда модуля (реализация — в module_veml7700_engine.cpp)
 void veml7700CmdLux();
 
+// Метаданные терминальной команды: у lux подкоманд нет (справка и список команд)
+static const char* const kLuxCommands[] = { nullptr };
+static const char kLuxHelp[] PROGMEM =
+    "lux - VEML7700 lux meter\r\n"
+    "  lux    show lux, availability and sensor parameters\r\n";
+
 // Bus-функция сохранения (veml7700.save): ставит отложенное сохранение конфига.
 static int veml7700BusSave(void* user, int argc, const BusValue* argv, BusValue& result) {
     (void)user; (void)argc; (void)argv; (void)result;
@@ -59,7 +65,8 @@ void CLASS_MODULE_VEML7700::begin() {
     applyConfig();
     _available = detect() && _config.enabled;
 
-    TerminalRegisterModule(luxTerminalRegister);
+    TerminalRegisterModule("module_veml7700", "lux", "VEML7700 lux meter", veml7700CmdLux,
+                           kLuxCommands, kLuxHelp, false);
 
     // Периодический опрос через core_task (переарм тем же именем меняет период).
     core_task.every("veml7700_poll", pollTask, _config.pollInterval, true);
@@ -284,11 +291,4 @@ void CLASS_MODULE_VEML7700::html_ver_get(AsyncWebServerRequest *request) {
     values += "vemlgentime|"  + getGeneratedTime() + "|div\n";
     values += "vemlgendate|"  + getCommitDateStr() + "|div\n";
     request->send(200, "text/plain", values);
-}
-
-// ============================================================
-// Терминальные команды
-// ============================================================
-void luxTerminalRegister() {
-    term.addCommand("lux", veml7700CmdLux);
 }

@@ -99,7 +99,5 @@ protected:
 
 extern CLASS_MODULE_VEML7700 module_veml7700;
 
-// Терминальные команды модуля (регистрируются через TerminalRegisterModule)
-void luxTerminalRegister();
 
 #endif // _MODULE_VEML7700_h
