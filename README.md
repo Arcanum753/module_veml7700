@@ -1,97 +1,84 @@
 # module_veml7700
 
-Опциональный модуль для [EspModular-Core](https://github.com/Arcanum753/EspModular-Core): драйвер
-датчика освещённости **Vishay VEML7700** (I2C, адрес `0x10`) для ESP8266/ESP32.
-Читает яркость, показывает её на веб-странице и в терминале, публикует значение на
-ресурсную шину ядра (доступно движку макросов).
+Опциональный модуль люксметра Vishay VEML7700 (I2C) для [EspModular-Core](https://github.com/Arcanum753/EspModular-Core).
+/ Optional Vishay VEML7700 I2C ambient light sensor (lux) module for EspModular-Core.
 
-## Возможности
+## Features
 
-- Чтение яркости в **люксах** (регистр `ALS`, пересчёт raw→lux по таблице разрешения
-  gain × интеграция).
-- Настройка датчика: `enabled` (shutdown), усиление (x1/x2/x1/4/x1/8), время интеграции
-  (25/50/100/200/400/800 мс), persistence, период опроса.
-- Веб-страница `veml7700.html`: показания в лк (автообновление) и настройки, сохранение
-  без перезагрузки.
-- Терминальная команда `lux`: значение в лк, доступность, raw и параметры датчика.
-- Публикация на шину `core_state` для движка макросов: `veml7700.lux` (F32),
-  `veml7700.available` (BOOL) и функция `veml7700.save`.
-- Пример макроса `web/macros/veml7700_brightness.lua` — управление яркостью матрицы
-  «Электроника-7» RGB по освещённости (`<20 → 5`, `20..100 → 20`, `>100 → 35`).
+- I2C sensor at address `0x10` (`addr` = 16); reads raw ALS and converts raw→lux using the gain × integration-time table.
+- Publishes only `veml7700.lux` and `veml7700.available` to `core_state`; settings are changed via the web page.
+- Configurable `enabled` (shutdown), gain (`x1`/`x2`/`x1/4`/`x1/8`), integration time (25/50/100/200/400/800 ms), persistence and poll interval.
+- Periodic polling via `core_task.every("veml7700_poll", ...)`; interval is re-armed on config save.
+- Web page `veml7700.html` with auto-refresh readings and settings saved without page reload.
+- Terminal command `lux` prints lux, availability, raw value and sensor parameters.
+- Default I2C pins: ESP32 SDA=21/SCL=22, ESP8266 SDA=4/SCL=5.
+- Platforms: ESP8266 and ESP32.
+- Environments: `esp32-veml7700`, `esp8266-veml7700`.
 
-## Подключение
+## Resources (`core_state`)
 
-Модуль — отдельный репозиторий; клонируется в `src/module_veml7700/` ядра EspModular-Core.
-Флаг `MODULE_VEML7700` выводится из `src_filter` автоматически.
+Namespace `veml7700`:
 
-```ini
-[env:esp32-veml7700]
-extends = env:esp32
-src_filter = ${platformio.src_filter} +<module_veml7700/> +<module_udp/> +<module_otaclient/>
-
-[registry]
-object    = module_veml7700
-define    = MODULE_VEML7700
-namespace = veml7700
-web = 1
-loop = 0
-res = 1
-```
-
-Env: `esp32-veml7700`, `esp8266-veml7700`. I2C — общая шина `Wire` (выводы по умолчанию:
-ESP32 21/22, ESP8266 4/5).
-
-## Ресурсы шины (namespace `veml7700`)
-
-| Имя | Тип | RW | Смысл |
-|-----|-----|----|-------|
-| `veml7700.lux` | F32 | ro | освещённость, лк |
-| `veml7700.available` | BOOL | ro | датчик найден **и** включён |
-| `veml7700.save` | — | — | сохранить `/config_veml7700.json` |
-
-`veml7700.available = false` (и `lux = 0`), если датчик отсутствует или выключен —
-чтобы макросы не принимали `0` за реальную освещённость.
-
-## Веб-интерфейс
-
-| Метод | URL | Назначение |
+| Resource | Type | Description |
 |---|---|---|
-| GET | `/veml7700/info` | настройки + статус |
-| GET | `/veml7700/read` | только показания (частый опрос) |
-| POST | `/veml7700/save` | сохранить настройки |
-| GET | `/veml7700/ver` | версия модуля |
+| `veml7700.lux` | F32, ro | Ambient light, lux |
+| `veml7700.available` | BOOL, ro | Sensor found **and** enabled |
+| `veml7700.save` | function (`->`) | Deferred save of `/config_veml7700.json` |
 
-## Конфиг
+`available = false` and `lux = 0` when the sensor is missing or disabled, so macros do not treat `0` as a real reading.
+
+## Configuration
 
 `/config_veml7700.json`:
+
 ```json
 {"addr":16,"enabled":true,"gain":0,"it":2,"persistence":0,"pollInterval":1000}
 ```
 
-## Терминал
+| Field | Description |
+|---|---|
+| `addr` | I2C address (`0x10` = 16) |
+| `enabled` | Sensor enabled (`true` keeps `ALS_SD = 0`) |
+| `gain` | Index 0..3: `x1`, `x2`, `x1/4`, `x1/8` |
+| `it` | Index 0..5: 25/50/100/200/400/800 ms |
+| `persistence` | Index 0..3: 1/2/4/8 |
+| `pollInterval` | Poll period, ms (minimum 200) |
 
+## Web & Terminal
+
+Web page: `veml7700.html` (`web/_menu.html`).
+
+HTTP endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/veml7700/info` | CVT: settings + status (availability, lux, raw, saturation) |
+| GET | `/veml7700/read` | CVT: readings only (frequent polling) |
+| POST | `/veml7700/save` | Save settings and apply to sensor |
+| GET | `/veml7700/ver` | Module version |
+
+Terminal command `lux`: prints current value in lux, availability, raw value and sensor parameters.
+
+## Installation
+
+1. Clone this repository into `src/module_veml7700` (or run `python python/fetch_modules.py --env esp32-veml7700`).
+2. Add `+<module_veml7700/>` to the target env `src_filter`.
+3. Add `src/module_veml7700/module_veml7700.ini` to `extra_configs` in `platformio.ini`.
+4. Build the env; the module is registered via `[registry]`.
+
+```bash
+pio run -e esp32-veml7700
+pio run -e esp8266-veml7700
 ```
-lux   — текущее значение в лк, доступность, raw и параметры
-```
 
-## Структура
+## Macro example
 
-```
-module_veml7700_types.h    — define'ы, карта регистров, структура конфига
-module_veml7700.h          — класс CLASS_MODULE_VEML7700
-module_veml7700.cpp        — шаблонный блок (begin/web_Init/ресурсы/конфиг/версии)
-module_veml7700_engine.cpp — I2C, пересчёт raw→lux, опрос, терминал
-module_veml7700.ini        — env-примеры + [registry]
-web/                       — veml7700.html, _menu.html, config_veml7700.json, macros/
-```
+`web/macros/veml7700_brightness.lua` is a scenario for `module_macros` that adjusts `device_electronica7_rgb` brightness by ambient light (`<20 lx → 5`, `20..100 → 20`, `>100 → 35`) when `veml7700.available == true`. It is installed into `/macros/` in the stopped state; start it via `/macros.html` or `macro run`.
 
-## Документация
+## Notes
 
-- Конвенции ядра: `TRS.md`, `LAYERS.md`, `BUILD.md` в репозитории [EspModular-Core](https://github.com/Arcanum753/EspModular-Core).
-- Подробности компонента: [`AGENTS.md`](AGENTS.md).
+Bit positions of `ALS_PERS`/`ALS_IT`/`ALS_GAIN` and the resolution table should be verified against the Vishay VEML7700 datasheet during further development. Thresholds/interrupts are not used; automatic gain/IT selection is not implemented.
 
-## Примечание
+## Documentation
 
-Точные позиции бит `ALS_PERS`/`ALS_IT`/`ALS_GAIN` и таблица разрешения — по документации
-Vishay VEML7700; при доработке сверить с даташитом. Пороги (`ALS_WH`/`ALS_WL`) и
-прерывание (`ALS_INT_EN`) не используются.
+See [`AGENTS.md`](AGENTS.md) for architecture, requirements and limitations.
