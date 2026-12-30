@@ -1,6 +1,6 @@
 # module_veml7700
 
-Опциональный модуль для [avr-fota](https://github.com/Arcanum753/avr-fota): драйвер
+Опциональный модуль для [EspModular-Core](https://github.com/Arcanum753/EspModular-Core): драйвер
 датчика освещённости **Vishay VEML7700** (I2C, адрес `0x10`) для ESP8266/ESP32.
 Читает яркость, показывает её на веб-странице и в терминале, публикует значение на
 ресурсную шину ядра (доступно движку макросов).
@@ -87,7 +87,7 @@ web/                       — veml7700.html, _menu.html, config_veml7700.json, 
 
 ## Документация
 
-- Конвенции ядра: `TRS.md`, `LAYERS.md`, `BUILD.md` в репозитории avr-fota.
+- Конвенции ядра: `TRS.md`, `LAYERS.md`, `BUILD.md` в репозитории [EspModular-Core](https://github.com/Arcanum753/EspModular-Core).
 - Подробности компонента: [`AGENTS.md`](AGENTS.md).
 
 ## Примечание
