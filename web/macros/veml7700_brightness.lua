@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: MIT
+-- Copyright (c) 2026 Samuil Germanovich Arkanum (https://t.me/Arcanum7)
 -- Эталонный пример: тело файла исполняется раз в секунду.
 -- Требует namespace veml7700 (модуль с полями available/lux).
 -- Новый стиль: логика — обычный Lua-код в теле, дублирование записи
