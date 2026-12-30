@@ -82,3 +82,7 @@ Bit positions of `ALS_PERS`/`ALS_IT`/`ALS_GAIN` and the resolution table should 
 ## Documentation
 
 See [`AGENTS.md`](AGENTS.md) for architecture, requirements and limitations.
+
+## License / Лицензия
+
+[MIT License](LICENSE) — распространяется в виде **«как есть» (as-is)** без гарантий и ответственности автора. При использовании в производных проектах приветствуется ссылка на репозиторий и автора: **Фарсиев Ш. А. (псевдоним — Самуил Германович Арканум, [Arcanum753](https://github.com/Arcanum753))**.
